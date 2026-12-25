@@ -2,41 +2,151 @@
 @tailwind components;
 @tailwind utilities;
 
-* { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; padding: 0; }
+:root {
+  --bg-canvas: #f6f7f9;
+  --bg-surface: #ffffff;
+  --bg-muted: #eef0f4;
+  --border-subtle: #e2e5ec;
+  --text-primary: #0e1116;
+  --text-secondary: #525967;
+}
+
+.dark {
+  --bg-canvas: #09090b;
+  --bg-surface: #111114;
+  --bg-muted: #18181c;
+  --border-subtle: #232329;
+  --text-primary: #f4f4f6;
+  --text-secondary: #9898a6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
 
 /* Scrollbar — dark */
-.dark ::-webkit-scrollbar { width: 4px; }
-.dark ::-webkit-scrollbar-track { background: transparent; }
-.dark ::-webkit-scrollbar-thumb { background: #252525; border-radius: 2px; }
-.dark ::-webkit-scrollbar-thumb:hover { background: #333; }
+.dark ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.dark ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #27272e;
+  border-radius: 3px;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3a3a44;
+}
 
 /* Scrollbar — light */
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
-::-webkit-scrollbar-thumb:hover { background: #ccc; }
-
-input[type='range'] { accent-color: #ff9500; }
-
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
-.cursor-blink { animation: blink 1s step-start infinite; }
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d8e1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b8bec9;
+}
+
+input[type='range'] {
+  accent-color: #f59e0b;
+}
 
 @keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.msg-enter { animation: fadeSlideUp 0.2s ease forwards; }
+.animate-enter {
+  animation: fadeSlideUp 0.22s ease forwards;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+.cursor-blink {
+  animation: blink 1s step-start infinite;
+}
+
+/* Subtle grid backdrop for hero panels */
+.bg-grid-pattern {
+  background-image: linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark .bg-grid-pattern {
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
 
 /* Prose — dark */
-.dark .prose pre  { background: #0d0d0d !important; border: 1px solid #1f1f1f; border-radius: 12px; }
-.dark .prose code { color: #ff9500 !important; background: #1a1a1a !important; padding: 2px 6px; border-radius: 4px; }
-.dark .prose pre code { color: inherit !important; background: transparent !important; padding: 0; }
+.dark .prose pre {
+  background: #0d0d10 !important;
+  border: 1px solid #232329;
+  border-radius: 10px;
+}
+.dark .prose code {
+  color: #fbbf24 !important;
+  background: #1d1a14 !important;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+.dark .prose pre code {
+  color: inherit !important;
+  background: transparent !important;
+  padding: 0;
+}
 
 /* Prose — light */
-.prose pre  { background: #1e1e1e !important; border-radius: 12px; }
-.prose code { color: #d97706 !important; background: #fef3c7 !important; padding: 2px 6px; border-radius: 4px; font-size: 0.85em; }
-.prose pre code { color: inherit !important; background: transparent !important; padding: 0; }
+.prose pre {
+  background: #18181b !important;
+  border-radius: 10px;
+}
+.prose code {
+  color: #b45309 !important;
+  background: #fef3c7 !important;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+.prose pre code {
+  color: inherit !important;
+  background: transparent !important;
+  padding: 0;
+}
+
+.prose code::before,
+.prose code::after {
+  content: none !important;
+}

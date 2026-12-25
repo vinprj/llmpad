@@ -1,0 +1,48 @@
+{"id": "str_001", "category": "aadhaar", "text": "Customer submitted Aadhaar 2345 1001 0011 for KYC check.", "expected_entities": [{"type": "AADHAAR", "raw": "2345 1001 0011"}], "should_not_redact": []}
+{"id": "str_002", "category": "aadhaar", "text": "UIDAI verification passed for 2345-1001-0024.", "expected_entities": [{"type": "AADHAAR", "raw": "2345-1001-0024"}], "should_not_redact": []}
+{"id": "str_003", "category": "aadhaar", "text": "Aadhaar number: 234510010030 (verified).", "expected_entities": [{"type": "AADHAAR", "raw": "234510010030"}], "should_not_redact": []}
+{"id": "str_004", "category": "aadhaar", "text": "Please re-verify card 3456 2002 0045 on order ORD-4410.", "expected_entities": [{"type": "AADHAAR", "raw": "3456 2002 0045"}], "should_not_redact": ["ORD-4410"]}
+{"id": "str_005", "category": "aadhaar", "text": "ID proof attached: Aadhaar 3456-2002-0050.", "expected_entities": [{"type": "AADHAAR", "raw": "3456-2002-0050"}], "should_not_redact": []}
+{"id": "str_006", "category": "aadhaar", "text": "Updated Aadhaar=345620020066 in merchant onboarding form.", "expected_entities": [{"type": "AADHAAR", "raw": "345620020066"}], "should_not_redact": []}
+{"id": "str_007", "category": "aadhaar", "text": "KYC mismatch ticket for applicant 4567 3003 0077.", "expected_entities": [{"type": "AADHAAR", "raw": "4567 3003 0077"}], "should_not_redact": []}
+{"id": "str_008", "category": "aadhaar", "text": "Applicant provided 4567-3003-0083 yesterday.", "expected_entities": [{"type": "AADHAAR", "raw": "4567-3003-0083"}], "should_not_redact": []}
+{"id": "str_009", "category": "aadhaar", "text": "Synthetic record Aadhaar 456730030096 pending review.", "expected_entities": [{"type": "AADHAAR", "raw": "456730030096"}], "should_not_redact": []}
+{"id": "str_010", "category": "aadhaar", "text": "Doc OCR output: 5678 4004 0106, status active.", "expected_entities": [{"type": "AADHAAR", "raw": "5678 4004 0106"}], "should_not_redact": []}
+{"id": "str_011", "category": "pan", "text": "Verify PAN ABCDE1234F before releasing payout.", "expected_entities": [{"type": "PAN", "raw": "ABCDE1234F"}], "should_not_redact": []}
+{"id": "str_012", "category": "pan", "text": "Tax form lists PAN number: BKZPM4821K.", "expected_entities": [{"type": "PAN", "raw": "BKZPM4821K"}], "should_not_redact": []}
+{"id": "str_013", "category": "pan", "text": "Merchant PAN=CRJPS9042Q matches bank statement.", "expected_entities": [{"type": "PAN", "raw": "CRJPS9042Q"}], "should_not_redact": []}
+{"id": "str_014", "category": "pan", "text": "Please link PAN DFGHT3319M to invoice INV-2026-109.", "expected_entities": [{"type": "PAN", "raw": "DFGHT3319M"}], "should_not_redact": ["INV-2026-109"]}
+{"id": "str_015", "category": "pan", "text": "PAN card holder code EHJPK7754R needs review.", "expected_entities": [{"type": "PAN", "raw": "EHJPK7754R"}], "should_not_redact": []}
+{"id": "str_016", "category": "pan", "text": "Customer corrected PAN to FGWPL2186N.", "expected_entities": [{"type": "PAN", "raw": "FGWPL2186N"}], "should_not_redact": []}
+{"id": "str_017", "category": "pan", "text": "TDS certificate issued for GHBPC6603D.", "expected_entities": [{"type": "PAN", "raw": "GHBPC6603D"}], "should_not_redact": []}
+{"id": "str_018", "category": "pan", "text": "Corporate vendor PAN HJKLM8492T uploaded.", "expected_entities": [{"type": "PAN", "raw": "HJKLM8492T"}], "should_not_redact": []}
+{"id": "str_019", "category": "upi", "text": "Process refund to rahul.verma@okicici immediately.", "expected_entities": [{"type": "UPI", "raw": "rahul.verma@okicici"}], "should_not_redact": []}
+{"id": "str_020", "category": "upi", "text": "Customer requested payout on ananya.k@okhdfcbank.", "expected_entities": [{"type": "UPI", "raw": "ananya.k@okhdfcbank"}], "should_not_redact": []}
+{"id": "str_021", "category": "upi", "text": "New UPI handle provided: vikram92@ybl.", "expected_entities": [{"type": "UPI", "raw": "vikram92@ybl"}], "should_not_redact": []}
+{"id": "str_022", "category": "upi", "text": "Switch refund target to sneha_patel@oksbi.", "expected_entities": [{"type": "UPI", "raw": "sneha_patel@oksbi"}], "should_not_redact": []}
+{"id": "str_023", "category": "upi", "text": "Bank fallback UPI is arjun.m@okaxis.", "expected_entities": [{"type": "UPI", "raw": "arjun.m@okaxis"}], "should_not_redact": []}
+{"id": "str_024", "category": "upi", "text": "Vendor settlement handle: meera.shop@paytm.", "expected_entities": [{"type": "UPI", "raw": "meera.shop@paytm"}], "should_not_redact": []}
+{"id": "str_025", "category": "upi", "text": "Send ₹1,250 refund to karan.d@ibl.", "expected_entities": [{"type": "UPI", "raw": "karan.d@ibl"}], "should_not_redact": []}
+{"id": "str_026", "category": "upi", "text": "Customer confirmed UPI ID divya.ops@axl.", "expected_entities": [{"type": "UPI", "raw": "divya.ops@axl"}], "should_not_redact": []}
+{"id": "str_027", "category": "phone", "text": "Call customer at +91 98765 43210 for OTP verification.", "expected_entities": [{"type": "PHONE", "raw": "+91 98765 43210"}], "should_not_redact": []}
+{"id": "str_028", "category": "phone", "text": "Primary mobile is +91-98111-22334.", "expected_entities": [{"type": "PHONE", "raw": "+91-98111-22334"}], "should_not_redact": []}
+{"id": "str_029", "category": "phone", "text": "Delivery agent phone: 9123456789.", "expected_entities": [{"type": "PHONE", "raw": "9123456789"}], "should_not_redact": []}
+{"id": "str_030", "category": "phone", "text": "Customer alternate number 09820123456.", "expected_entities": [{"type": "PHONE", "raw": "09820123456"}], "should_not_redact": []}
+{"id": "str_031", "category": "phone", "text": "SMS sent to +919845011223.", "expected_entities": [{"type": "PHONE", "raw": "+919845011223"}], "should_not_redact": []}
+{"id": "str_032", "category": "phone", "text": "Callback requested on 87654-32109.", "expected_entities": [{"type": "PHONE", "raw": "87654-32109"}], "should_not_redact": []}
+{"id": "str_033", "category": "phone", "text": "Intl format contact: 0091 9900112233.", "expected_entities": [{"type": "PHONE", "raw": "0091 9900112233"}], "should_not_redact": []}
+{"id": "str_034", "category": "phone", "text": "Reach merchant desk on 78901 23456.", "expected_entities": [{"type": "PHONE", "raw": "78901 23456"}], "should_not_redact": []}
+{"id": "str_035", "category": "multi", "text": "Refund request: Aadhaar 5678 4004 0110, PAN ABCDE5678K, UPI rohan.s@okaxis, phone +91 9876501234.", "expected_entities": [{"type": "AADHAAR", "raw": "5678 4004 0110"}, {"type": "PAN", "raw": "ABCDE5678K"}, {"type": "UPI", "raw": "rohan.s@okaxis"}, {"type": "PHONE", "raw": "+91 9876501234"}], "should_not_redact": []}
+{"id": "str_036", "category": "multi", "text": "Customer KYC update: PAN KLMNP4321B and Aadhaar 5678-4004-0123, notify support@acmefinops.in.", "expected_entities": [{"type": "PAN", "raw": "KLMNP4321B"}, {"type": "AADHAAR", "raw": "5678-4004-0123"}], "should_not_redact": ["support@acmefinops.in"]}
+{"id": "str_037", "category": "multi", "text": "Change UPI from old.user@paytm to new.user@okhdfcbank and call 9822334455.", "expected_entities": [{"type": "UPI", "raw": "old.user@paytm"}, {"type": "UPI", "raw": "new.user@okhdfcbank"}, {"type": "PHONE", "raw": "9822334455"}], "should_not_redact": []}
+{"id": "str_038", "category": "multi", "text": "Order ORD-9921: contact +91-9810099887, refund to deepak@ybl, ID 678950050138.", "expected_entities": [{"type": "PHONE", "raw": "+91-9810099887"}, {"type": "UPI", "raw": "deepak@ybl"}, {"type": "AADHAAR", "raw": "678950050138"}], "should_not_redact": ["ORD-9921"]}
+{"id": "str_039", "category": "multi", "text": "Merchant PAN PQRSU9876V, payout UPI kaveri.pay@upi, email billing@kaveriretail.in.", "expected_entities": [{"type": "PAN", "raw": "PQRSU9876V"}, {"type": "UPI", "raw": "kaveri.pay@upi"}], "should_not_redact": ["billing@kaveriretail.in"]}
+{"id": "str_040", "category": "multi", "text": "Ticket TKT-501: phone 7011223344, Aadhaar 6789 5005 0140.", "expected_entities": [{"type": "PHONE", "raw": "7011223344"}, {"type": "AADHAAR", "raw": "6789 5005 0140"}], "should_not_redact": ["TKT-501"]}
+{"id": "str_041", "category": "negative_control", "text": "Please reply to vinit@outlook.com regarding your invoice status.", "expected_entities": [], "should_not_redact": ["vinit@outlook.com"]}
+{"id": "str_042", "category": "negative_control", "text": "Send the PDF summary to priya.sharma@gmail.com and finance@acmefinops.in.", "expected_entities": [], "should_not_redact": ["priya.sharma@gmail.com", "finance@acmefinops.in"]}
+{"id": "str_043", "category": "negative_control", "text": "Order ORD-984321 was delivered on 2026-11-18 with receipt INV-2026-00412.", "expected_entities": [], "should_not_redact": ["ORD-984321", "INV-2026-00412"]}
+{"id": "str_044", "category": "negative_control", "text": "Tenant UUID 11111111-1111-1111-1111-111111111111 requested refund status.", "expected_entities": [], "should_not_redact": ["11111111-1111-1111-1111-111111111111"]}
+{"id": "str_045", "category": "negative_control", "text": "Refund policy allows up to INR 2000 for automated tier-1 review.", "expected_entities": [], "should_not_redact": ["2000"]}
+{"id": "str_046", "category": "negative_control", "text": "Tracking reference AWB-44109 and ticket ID TKT-1042 remain open.", "expected_entities": [], "should_not_redact": ["AWB-44109", "TKT-1042"]}
+{"id": "str_047", "category": "negative_control", "text": "Contact our public desk via ops-help@company.co.in during business hours.", "expected_entities": [], "should_not_redact": ["ops-help@company.co.in"]}
+{"id": "str_048", "category": "negative_control", "text": "SKU code 40921844 is out of stock; ETA is 5 business days.", "expected_entities": [], "should_not_redact": ["40921844"]}

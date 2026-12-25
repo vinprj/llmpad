@@ -1,8 +1,43 @@
-.next/
+# Node / Next.js
 node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+.vercel/
+npm-debug.log*
+yarn-error.log*
+
+# Python / uv / pytest / ruff
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
 .env
 .env.local
 .env*.local
-out/
-*.tsbuildinfo
-.vercel
+!.env.example
+
+# Playwright / E2E artifacts
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

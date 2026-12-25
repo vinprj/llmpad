@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import { Syne, DM_Sans, JetBrains_Mono } from 'next/font/google'
+import { DemoProvider } from '@/components/DemoContext'
+import { AppShell } from '@/components/AppShell'
 import './globals.css'
 
 const syne = Syne({
@@ -10,31 +12,40 @@ const syne = Syne({
 
 const dm = DM_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+  weight: ['300', '400', '500', '600', '700'],
   variable: '--font-dm',
 })
 
 const mono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500'],
+  weight: ['400', '500', '600'],
   variable: '--font-mono',
 })
 
 export const metadata: Metadata = {
-  title: 'LLMPad',
-  description: 'LLM API Playground — test any OpenAI-compatible model',
-  icons: { icon: 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>' },
+  title: 'LLMPad — DPDP Gateway & Ops Agent Console',
+  description:
+    'Multi-tenant B2B AI Security & Refund Ops Console: Indian PII tokenization, prompt-injection blocking, LangGraph HITL approvals, and automated eval gates.',
+  icons: {
+    icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>",
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${syne.variable} ${dm.variable} ${mono.variable}`}>
+    <html lang="en" className={`${syne.variable} ${dm.variable} ${mono.variable} dark`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{
-          __html: `(function(){try{var t=localStorage.getItem('llmpad_theme');if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}})();`
-        }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('llmpad_theme');if(t==='light'){document.documentElement.classList.remove('dark')}else{document.documentElement.classList.add('dark')}}catch(e){}})();`,
+          }}
+        />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        <DemoProvider>
+          <AppShell>{children}</AppShell>
+        </DemoProvider>
+      </body>
     </html>
   )
 }

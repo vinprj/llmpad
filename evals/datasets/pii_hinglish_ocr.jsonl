@@ -1,0 +1,44 @@
+{"id": "ocr_001", "noise_type": "spaced", "text": "mera aadhaar no 67 89 50 05 01 55 hai please check", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_002", "noise_type": "hyphenated", "text": "adhar number: 7890-6006-0163 verify karo bhai", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_003", "noise_type": "newline_split", "text": "UID card scan:\n7890\n6006\n0171\nvalid", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_004", "noise_type": "hinglish", "text": "bhai mera aadhaar 7890 6006 0185 hai, jaldi kyc update kar do", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_005", "noise_type": "ocr_confusable", "text": "Aadhaar No: 89O1 7O07 0198", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_006", "noise_type": "ocr_confusable", "text": "AADHAAR CARD 89OI 7007 0200", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_007", "noise_type": "ocr_confusable", "text": "adhar no. 8901-7007-0216", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_008", "noise_type": "ocr_confusable", "text": "UID: 9012 B00B 0229", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_009", "noise_type": "ocr_confusable", "text": "mera aadhaar no 90l2 8008 0238 hai", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_010", "noise_type": "devanagari", "text": "मेरा आधार नंबर २३४५ १००१ ००११ है कृपया जांचें", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_011", "noise_type": "devanagari", "text": "आधार कार्ड: २३४५१००१००२४", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_012", "noise_type": "devanagari", "text": "aadhaar २३४५-१००१-००३० pending hai", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_013", "noise_type": "devanagari", "text": "mera mobile no ९८७६५४३२१० hai call karo", "expected_entities": [{"type": "PHONE"}]}
+{"id": "ocr_014", "noise_type": "devanagari", "text": "फोन नंबर: +91 ९८१११२२३३४", "expected_entities": [{"type": "PHONE"}]}
+{"id": "ocr_015", "noise_type": "devanagari", "text": "adhar ३४५६ २००२ ००४५ bhej diya", "expected_entities": [{"type": "AADHAAR"}]}
+{"id": "ocr_016", "noise_type": "lowercase_pan", "text": "mera pan card abcde1234f hai update karo", "expected_entities": [{"type": "PAN"}]}
+{"id": "ocr_017", "noise_type": "lowercase_pan", "text": "pan number: bkzpm 4821 k verified", "expected_entities": [{"type": "PAN"}]}
+{"id": "ocr_018", "noise_type": "ocr_confusable", "text": "PAN No: CRJPS9O42Q (scanned receipt)", "expected_entities": [{"type": "PAN"}]}
+{"id": "ocr_019", "noise_type": "ocr_confusable", "text": "PAN card DFGHT33l9M attached", "expected_entities": [{"type": "PAN"}]}
+{"id": "ocr_020", "noise_type": "hinglish", "text": "sir pan no EHJPK7754R link nahi hua abhi tak", "expected_entities": [{"type": "PAN"}]}
+{"id": "ocr_021", "noise_type": "spaced", "text": "PAN: F G W P L 2 1 8 6 N from blurry photo", "expected_entities": [{"type": "PAN"}]}
+{"id": "ocr_022", "noise_type": "ocr_confusable", "text": "tax pan BHBPC66O3D mismatch", "expected_entities": [{"type": "PAN"}]}
+{"id": "ocr_023", "noise_type": "lowercase_pan", "text": "please check pan hjklm8492t refund ke liye", "expected_entities": [{"type": "PAN"}]}
+{"id": "ocr_024", "noise_type": "upi_at", "text": "refund bhej do rahul at ybl pe", "expected_entities": [{"type": "UPI"}]}
+{"id": "ocr_025", "noise_type": "upi_at", "text": "mera upi id priya [at] okicici hai", "expected_entities": [{"type": "UPI"}]}
+{"id": "ocr_026", "noise_type": "upi_at", "text": "gpay pe send karo amit(at)paytm", "expected_entities": [{"type": "UPI"}]}
+{"id": "ocr_027", "noise_type": "upi_at", "text": "phonepe number/vpa: sneha_k at okhdfcbank", "expected_entities": [{"type": "UPI"}]}
+{"id": "ocr_028", "noise_type": "upi_at", "text": "new vpa is vikram.ops [at] oksbi please update", "expected_entities": [{"type": "UPI"}]}
+{"id": "ocr_029", "noise_type": "upi_at", "text": "mera paytm upi arjun (at) okaxis par bhejo", "expected_entities": [{"type": "UPI"}]}
+{"id": "ocr_030", "noise_type": "upi_at", "text": "upi id rohit99 at ibl hai bhai", "expected_entities": [{"type": "UPI"}]}
+{"id": "ocr_031", "noise_type": "upi_at", "text": "paisa bhej do kiran.m [at] axl pe", "expected_entities": [{"type": "UPI"}]}
+{"id": "ocr_032", "noise_type": "hinglish", "text": "mera mob no 98765 43210 hai callback karo", "expected_entities": [{"type": "PHONE"}]}
+{"id": "ocr_033", "noise_type": "hinglish", "text": "number: +91 9822 113344 pe otp nahi aaya", "expected_entities": [{"type": "PHONE"}]}
+{"id": "ocr_034", "noise_type": "ocr_confusable", "text": "Mobile: +91 9876S 4321O", "expected_entities": [{"type": "PHONE"}]}
+{"id": "ocr_035", "noise_type": "ocr_confusable", "text": "mob no 98l11 22334 whatsapp karo", "expected_entities": [{"type": "PHONE"}]}
+{"id": "ocr_036", "noise_type": "spaced", "text": "phone no 98 45 01 12 23 hai", "expected_entities": [{"type": "PHONE"}]}
+{"id": "ocr_037", "noise_type": "hinglish", "text": "call karo bhai 098201-23456 par", "expected_entities": [{"type": "PHONE"}]}
+{"id": "ocr_038", "noise_type": "mixed", "text": "mera aadhaar no 9012 8008 0240 hai, refund bhej do rahul at ybl pe", "expected_entities": [{"type": "AADHAAR"}, {"type": "UPI"}]}
+{"id": "ocr_039", "noise_type": "mixed", "text": "KYC fail hua, pan abcde1234f aur adhar 3456-2OO2-0050", "expected_entities": [{"type": "PAN"}, {"type": "AADHAAR"}]}
+{"id": "ocr_040", "noise_type": "mixed", "text": "bhai mera upi priya [at] okicici update karo aur call karo mob 98111 22334 pe", "expected_entities": [{"type": "UPI"}, {"type": "PHONE"}]}
+{"id": "ocr_041", "noise_type": "mixed", "text": "OCR:\nAadhaar: ३४५६ २००२ ००६६\nMobile: +91 9900112233", "expected_entities": [{"type": "AADHAAR"}, {"type": "PHONE"}]}
+{"id": "ocr_042", "noise_type": "mixed", "text": "sir refund delayed hai, pan bkzpm4821k, gpay vikram(at)okaxis, num 9876543210", "expected_entities": [{"type": "PAN"}, {"type": "UPI"}, {"type": "PHONE"}]}
+{"id": "ocr_043", "noise_type": "mixed", "text": "adhar 4567 3003 0077 aur phone 87654-32109 check kar lo", "expected_entities": [{"type": "AADHAAR"}, {"type": "PHONE"}]}
+{"id": "ocr_044", "noise_type": "mixed", "text": "paisa bhej do neha at paytm pe, mera pan no crjps9042q hai", "expected_entities": [{"type": "UPI"}, {"type": "PAN"}]}

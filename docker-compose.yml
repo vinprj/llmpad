@@ -1,0 +1,105 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--save", "60", "1"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  dpdp-gateway:
+    build:
+      context: ./services/dpdp-gateway
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8001:8001"
+    environment:
+      DPDP_ENV: ${DPDP_ENV:-dev}
+      LLM_PROVIDER: ${LLM_PROVIDER:-mock}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:-}
+      VAULT_TTL_SECONDS: ${VAULT_TTL_SECONDS:-300}
+      DPDP_USE_MEMORY_VAULT: ${DPDP_USE_MEMORY_VAULT:-false}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/healthz', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
+  ops-agent:
+    build:
+      context: ./services/ops-agent
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8002:8002"
+    environment:
+      DPDP_GATEWAY_URL: http://dpdp-gateway:8001
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_DB_URL: ${SUPABASE_DB_URL:-}
+      EVAL_REPORT_PATH: /app/evals/reports/latest.json
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://localhost}
+    volumes:
+      - ./evals/reports:/app/evals/reports:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      dpdp-gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/healthz', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 8s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      OPS_API_DOMAIN: ${OPS_API_DOMAIN:-localhost}
+    command:
+      - sh
+      - -c
+      - |
+        if [ -z "$$OPS_API_DOMAIN" ] || [ "$$OPS_API_DOMAIN" = "localhost" ] || [ "$$OPS_API_DOMAIN" = "127.0.0.1" ]; then
+          export CADDY_SITE="http://localhost"
+        else
+          export CADDY_SITE="$$OPS_API_DOMAIN"
+        fi
+        exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      dpdp-gateway:
+        condition: service_healthy
+      ops-agent:
+        condition: service_healthy
+
+volumes:
+  redis_data:
+  caddy_data:
+  caddy_config:

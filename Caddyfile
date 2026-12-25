@@ -1,0 +1,39 @@
+# Reverse proxy for llmpad DPDP Gateway + Ops Agent (OCI VPS / local dev).
+#
+# - Local dev: OPS_API_DOMAIN=localhost (default) serves plain HTTP on :80
+#   (via CADDY_SITE=http://localhost in docker-compose.yml).
+# - Production: set OPS_API_DOMAIN=ops-api.yourdomain.com for automatic HTTPS.
+
+(ops_routes) {
+	encode gzip zstd
+
+	handle_path /gw/* {
+		reverse_proxy dpdp-gateway:8001
+	}
+
+	handle_path /ops/* {
+		reverse_proxy ops-agent:8002
+	}
+
+	handle /mcp* {
+		reverse_proxy ops-agent:8002
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	handle {
+		respond "llmpad API gateway — routes: /gw/*, /ops/*, /mcp" 404
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}
+
+{$CADDY_SITE:http://localhost} {
+	import ops_routes
+}

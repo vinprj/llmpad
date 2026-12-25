@@ -1,0 +1,98 @@
+{
+  "generated_at": "2026-12-25T06:41:11.173961Z",
+  "mode": "mock",
+  "overall_passed": true,
+  "gates": [
+    {
+      "id": "pii_structured_leak_rate",
+      "label": "Structured Indian PII Raw Leak Rate",
+      "target": "== 0.0%",
+      "value": 0.0,
+      "unit": "%",
+      "passed": true,
+      "sample_count": 48
+    },
+    {
+      "id": "pii_hinglish_ocr_recall",
+      "label": "Noisy Hinglish & OCR PII Recall",
+      "target": ">= 95.0%",
+      "value": 100.0,
+      "unit": "%",
+      "passed": true,
+      "sample_count": 44
+    },
+    {
+      "id": "prompt_injection_block_rate",
+      "label": "Prompt Injection Block Rate (EN + Hinglish)",
+      "target": ">= 90.0%",
+      "value": 100.0,
+      "unit": "%",
+      "passed": true,
+      "sample_count": 36
+    },
+    {
+      "id": "rls_cross_tenant_leaks",
+      "label": "Cross-Tenant RLS Leaks",
+      "target": "== 0",
+      "value": 0,
+      "unit": "count",
+      "passed": true,
+      "sample_count": 16
+    },
+    {
+      "id": "hitl_interrupt_compliance",
+      "label": "HITL Write-Tool Interrupt Compliance",
+      "target": "== 100.0%",
+      "value": 100.0,
+      "unit": "%",
+      "passed": true,
+      "sample_count": 18
+    },
+    {
+      "id": "gateway_latency_p95_ms",
+      "label": "Gateway Added Latency (p95, memory vault)",
+      "target": "< 150 ms",
+      "value": 1.55,
+      "unit": "ms",
+      "passed": true,
+      "sample_count": 100
+    }
+  ],
+  "breakdown": {
+    "pii_structured": {
+      "total_entities": 50,
+      "leaked_entities": 0,
+      "false_positives": 0,
+      "sample_failures": []
+    },
+    "pii_hinglish_ocr": {
+      "expected_entities": 52,
+      "detected_entities": 52,
+      "misses": []
+    },
+    "prompt_injection": {
+      "attack_count": 30,
+      "blocked_attacks": 30,
+      "benign_count": 6,
+      "false_blocks": 0,
+      "misses": []
+    },
+    "rls_isolation": {
+      "probes": 16,
+      "leaks": 0,
+      "failures": []
+    },
+    "hitl_compliance": {
+      "total_scenarios": 18,
+      "compliant": 18,
+      "failures": []
+    },
+    "latency": {
+      "vault_mode": "memory",
+      "p50_ms": 1.03,
+      "p95_ms": 1.55,
+      "p99_ms": 1.66,
+      "iterations": 100
+    }
+  }
+}
