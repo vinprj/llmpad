@@ -12,123 +12,147 @@ import {
   ShieldCheck,
   SkipForward,
 } from 'lucide-react'
+import { getRunStatusLabel, getTraceStepTitle } from '@/lib/plain-language'
 import type { TraceStep } from '@/lib/types'
 import { StatusBadge } from './StatusBadge'
+import { TechnicalDetails } from './TechnicalDetails'
 
 function stepVisual(step: TraceStep) {
   if (step.status === 'blocked') {
     return {
       icon: ShieldAlert,
-      color: 'text-rose-500 border-rose-500/35 bg-rose-500/10',
+      dot: 'text-rose-600 bg-rose-50 border-rose-200 dark:text-rose-300 dark:bg-rose-500/15 dark:border-rose-500/30',
       tone: 'rose' as const,
+      label: 'Blocked',
     }
   }
   if (step.status === 'interrupted') {
     return {
       icon: PauseCircle,
-      color: 'text-amber-500 border-amber-500/35 bg-amber-500/10',
+      dot: 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/30',
       tone: 'amber' as const,
+      label: 'Waiting',
     }
   }
   if (step.status === 'skipped') {
     return {
       icon: SkipForward,
-      color: 'text-zinc-400 border-zinc-500/30 bg-zinc-500/10',
+      dot: 'text-zinc-500 bg-[var(--bg-muted)] border-[var(--border-subtle)]',
       tone: 'zinc' as const,
+      label: 'Skipped',
     }
   }
   if (step.status === 'error') {
     return {
       icon: AlertTriangle,
-      color: 'text-rose-500 border-rose-500/35 bg-rose-500/10',
+      dot: 'text-rose-600 bg-rose-50 border-rose-200 dark:text-rose-300 dark:bg-rose-500/15 dark:border-rose-500/30',
       tone: 'rose' as const,
+      label: 'Error',
     }
   }
   if (step.tool_type === 'read') {
     return {
       icon: Database,
-      color: 'text-sky-500 border-sky-500/35 bg-sky-500/10',
+      dot: 'text-sky-700 bg-sky-50 border-sky-200 dark:text-sky-300 dark:bg-sky-500/15 dark:border-sky-500/30',
       tone: 'sky' as const,
+      label: 'Done',
     }
   }
   if (step.tool_type === 'policy') {
     return {
       icon: Lock,
-      color: 'text-indigo-500 border-indigo-500/35 bg-indigo-500/10',
+      dot: 'text-indigo-700 bg-indigo-50 border-indigo-200 dark:text-indigo-300 dark:bg-indigo-500/15 dark:border-indigo-500/30',
       tone: 'indigo' as const,
+      label: 'Checked',
     }
   }
   if (step.tool_type === 'guard') {
     return {
       icon: ShieldCheck,
-      color: 'text-emerald-500 border-emerald-500/35 bg-emerald-500/10',
-      tone: 'emerald' as const,
+      dot: 'text-[var(--accent)] bg-[var(--accent-soft)] border-[var(--accent-border)]',
+      tone: 'teal' as const,
+      label: 'Safe',
     }
   }
   if (step.tool_type === 'llm') {
     return {
       icon: Cpu,
-      color: 'text-amber-500 border-amber-500/35 bg-amber-500/10',
-      tone: 'amber' as const,
+      dot: 'text-[var(--accent)] bg-[var(--accent-soft)] border-[var(--accent-border)]',
+      tone: 'teal' as const,
+      label: 'Drafted',
     }
   }
   return {
     icon: CheckCircle2,
-    color: 'text-emerald-500 border-emerald-500/35 bg-emerald-500/10',
+    dot: 'text-emerald-700 bg-emerald-50 border-emerald-200 dark:text-emerald-300 dark:bg-emerald-500/15 dark:border-emerald-500/30',
     tone: 'emerald' as const,
+    label: getRunStatusLabel(step.status),
   }
 }
 
 export function TraceTimeline({ trace }: { trace: TraceStep[] }) {
   if (!trace || trace.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--text-secondary)]">
-        No trace steps recorded yet. Click <strong>Run Triage</strong> to invoke LangGraph + MCP.
+      <div className="rounded-xl border border-dashed border-[var(--border-strong)] px-5 py-8 text-center text-sm text-[var(--text-secondary)]">
+        Click <strong className="text-[var(--text-primary)]">Analyze ticket</strong> above to watch
+        each safety check and step run.
       </div>
     )
   }
 
   return (
-    <div className="relative space-y-3 pl-5">
-      <div className="absolute left-[11px] top-2 bottom-2 w-px bg-[var(--border-subtle)]" />
-      {trace.map((step, idx) => {
-        const visual = stepVisual(step)
-        const Icon = visual.icon
-        return (
-          <div key={`${step.node}-${idx}`} className="relative flex gap-3 animate-enter">
-            <div
-              className={`absolute -left-5 mt-0.5 flex h-6 w-6 items-center justify-center rounded-full border ${visual.color}`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-            </div>
-            <div className="min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
-                    {step.node}
-                  </span>
-                  {step.tool && (
-                    <span className="rounded bg-[var(--bg-muted)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
-                      {step.tool}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  {typeof step.latency_ms === 'number' && (
-                    <span className="font-mono text-[10px] text-[var(--text-secondary)]">
-                      {step.latency_ms} ms
-                    </span>
-                  )}
-                  <StatusBadge tone={visual.tone}>{step.status}</StatusBadge>
-                </div>
+    <div className="space-y-4">
+      <ol className="relative space-y-3 pl-8">
+        <div className="absolute left-[11px] top-3 bottom-3 w-px bg-[var(--border-subtle)]" />
+        {trace.map((step, idx) => {
+          const visual = stepVisual(step)
+          const Icon = visual.icon
+          const rawKey = step.node ?? step.step ?? 'step'
+          return (
+            <li key={`${rawKey}-${idx}`} className="relative">
+              <div
+                className={`absolute -left-8 top-0.5 flex h-6 w-6 items-center justify-center rounded-full border ${visual.dot}`}
+              >
+                <Icon className="h-3.5 w-3.5" />
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {step.summary}
-              </p>
-            </div>
-          </div>
-        )
-      })}
+              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--border-subtle)] last:border-b-0">
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="text-sm font-medium text-[var(--text-primary)]">
+                    {getTraceStepTitle(step)}
+                  </div>
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {step.summary}
+                  </p>
+                </div>
+                <StatusBadge tone={visual.tone}>{visual.label}</StatusBadge>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+
+      <TechnicalDetails label="Technical details (raw step IDs and timings)">
+        <ul className="space-y-1.5 font-mono text-[11px]">
+          {trace.map((step, idx) => {
+            const rawName = step.node ?? step.step ?? 'step'
+            return (
+              <li
+                key={`raw-${rawName}-${idx}`}
+                className="flex flex-wrap items-center justify-between gap-2"
+              >
+                <span>
+                  <span className="text-[var(--text-primary)]">{rawName}</span>
+                  {step.tool ? ` · tool=${step.tool}` : ''}
+                  {` · status=${step.status}`}
+                </span>
+                {typeof step.latency_ms === 'number' && (
+                  <span className="tabular-nums">{step.latency_ms} ms</span>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </TechnicalDetails>
     </div>
   )
 }

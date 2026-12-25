@@ -96,22 +96,28 @@ export interface Ticket {
 }
 
 export interface TraceStep {
-  node: string
-  status: 'ok' | 'blocked' | 'interrupted' | 'skipped' | 'error' | string
+  node?: string
+  step?: string
+  status: 'ok' | 'blocked' | 'interrupted' | 'skipped' | 'error' | 'denied' | string
   tool?: string
   tool_type?: 'read' | 'write' | 'policy' | 'guard' | 'llm'
   latency_ms?: number
   summary: string
   details?: Record<string, unknown>
+  data?: Record<string, unknown>
   ts?: string
 }
 
 export interface PendingAction {
+  action_id?: string
   tool: 'approve_refund' | 'update_bank_upi' | 'flag_fraud' | string
   risk_tier: 'medium' | 'high' | string
   args: Record<string, unknown>
-  reason: string
+  reason?: string
+  policy_reason?: string
+  rationale?: string
   requires_role?: UserRole
+  requires_hitl?: boolean
   policy_note?: string
 }
 

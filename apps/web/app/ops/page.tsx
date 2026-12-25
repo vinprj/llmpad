@@ -4,27 +4,37 @@ import React, { useCallback, useEffect, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
+  Info,
   Lock,
   Play,
   ShieldAlert,
   ShieldCheck,
+  SlidersHorizontal,
   ThumbsDown,
   ThumbsUp,
 } from 'lucide-react'
+import Link from 'next/link'
 import { useDemo } from '@/components/DemoContext'
 import { MarkdownView } from '@/components/MarkdownView'
+import { PageIntro } from '@/components/PageIntro'
 import {
   riskTone,
   runStatusTone,
   SourceBanner,
   StatusBadge,
 } from '@/components/StatusBadge'
+import { TechnicalDetails } from '@/components/TechnicalDetails'
 import { TraceTimeline } from '@/components/TraceTimeline'
 import { apiFetch } from '@/lib/client-api'
+import {
+  getPendingToolLabel,
+  getRiskLabel,
+  getRunStatusLabel,
+} from '@/lib/plain-language'
 import type { AgentRun, Ticket } from '@/lib/types'
 
 export default function OpsConsolePage() {
-  const { profile } = useDemo()
+  const { profile, agentConfig } = useDemo()
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [runs, setRuns] = useState<AgentRun[]>([])
   const [selectedTicketId, setSelectedTicketId] = useState<string>('')
@@ -39,6 +49,8 @@ export default function OpsConsolePage() {
   const loadWorkspace = useCallback(async () => {
     setLoading(true)
     setFeedback(null)
+    setSelectedTicketId('')
+    setActiveRun(null)
     try {
       const [tRes, rRes] = await Promise.all([
         apiFetch(`/api/tickets?tenant_id=${encodeURIComponent(profile.tenantId)}`, profile),
@@ -59,7 +71,7 @@ export default function OpsConsolePage() {
         : null
       setActiveRun(matchingRun)
     } catch {
-      setFeedback({ tone: 'rose', text: 'Unable to load tenant tickets.' })
+      setFeedback({ tone: 'rose', text: 'Could not load tickets. Check that the backend is running and try again.' })
     } finally {
       setLoading(false)
     }
@@ -98,7 +110,7 @@ export default function OpsConsolePage() {
       if (!res.ok) {
         setFeedback({
           tone: 'rose',
-          text: data.error?.message ?? `Triage failed with HTTP ${res.status}`,
+          text: data.error?.message ?? `Analysis failed (HTTP ${res.status}).`,
         })
         return
       }
@@ -108,16 +120,16 @@ export default function OpsConsolePage() {
       if (data.status === 'blocked') {
         setFeedback({
           tone: 'rose',
-          text: 'Injection guard blocked execution before reaching the LLM.',
+          text: 'Blocked a prompt trick in this message before it reached the AI.',
         })
       } else if (data.status === 'interrupted') {
         setFeedback({
           tone: 'amber',
-          text: `Paused at LangGraph HITL interrupt() for \`${data.pending_action?.tool ?? 'write_tool'}\`.`,
+          text: `Paused for manager approval: ${getPendingToolLabel(data.pending_action?.tool)}.`,
         })
       }
     } catch {
-      setFeedback({ tone: 'rose', text: 'Failed to trigger agent triage.' })
+      setFeedback({ tone: 'rose', text: 'Could not run ticket analysis. Try again.' })
     } finally {
       setTriaging(false)
     }
@@ -139,10 +151,13 @@ export default function OpsConsolePage() {
           data?.error?.message ??
           data?.detail?.message ??
           data?.detail ??
-          `Request denied (HTTP ${res.status})`
+          `Denied (HTTP ${res.status})`
         setFeedback({
           tone: 'rose',
-          text: `HTTP ${res.status}: ${typeof msg === 'string' ? msg : JSON.stringify(msg)}`,
+          text:
+            res.status === 403
+              ? 'Not allowed for Support agent. Switch to Acme FinOps — Manager in the top bar to approve.'
+              : `Request denied: ${typeof msg === 'string' ? msg : JSON.stringify(msg)}`,
         })
         return
       }
@@ -154,53 +169,76 @@ export default function OpsConsolePage() {
         tone: decision === 'approve' ? 'emerald' : 'amber',
         text:
           decision === 'approve'
-            ? `Approved and executed by ${profile.userId}.`
-            : `Rejected by ${profile.userId}. No write action executed.`,
+            ? `Approved by ${profile.tenantName} Manager. Action completed.`
+            : 'Rejected. No refund or account change was made.',
       })
     } catch {
-      setFeedback({ tone: 'rose', text: 'Failed to submit HITL decision.' })
+      setFeedback({ tone: 'rose', text: 'Could not submit your decision. Try again.' })
     } finally {
       setDeciding(false)
     }
   }
 
+  const roleHint = profile.isIsolationTenant
+    ? `You are viewing ${profile.tenantName}. None of Acme FinOps’s tickets appear here, proving company data stays separated.`
+    : profile.role === 'approver'
+      ? `You are viewing ${profile.tenantName} as a Manager. You can approve or reject paused actions.`
+      : `You are viewing ${profile.tenantName} as a Support agent. You can analyze tickets, while approvals require switching to Manager in the top bar.`
+
   return (
-    <div className="space-y-5 animate-enter">
+    <div className="space-y-6 animate-enter">
       <SourceBanner source={source} />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-xl font-bold tracking-tight">
-            Multi-Tenant Ops Agent Queue
-          </h1>
-          <p className="text-xs text-[var(--text-secondary)]">
-            Showing tickets strictly scoped to{' '}
-            <strong className="text-[var(--text-primary)]">{profile.tenantName}</strong> (
-            <code className="font-mono text-[11px]">{profile.tenantId}</code>). Switch tenants in
-            the top bar to verify RLS isolation.
-          </p>
-        </div>
-        <StatusBadge tone={profile.isIsolationTenant ? 'indigo' : profile.role === 'approver' ? 'emerald' : 'amber'} dot>
-          {profile.role === 'agent' ? 'Read-Only Agent (HITL locked)' : profile.roleLabel}
-        </StatusBadge>
+      <PageIntro
+        title="Support Queue"
+        description="Pick a customer ticket, let the assistant draft a reply with private data hidden, and approve or reject sensitive actions."
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge
+              tone={
+                profile.isIsolationTenant
+                  ? 'indigo'
+                  : profile.role === 'approver'
+                    ? 'teal'
+                    : 'zinc'
+              }
+              icon={<ShieldCheck className="h-3.5 w-3.5 shrink-0" />}
+            >
+              {profile.roleLabel}
+            </StatusBadge>
+            <Link
+              href="/agents"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--md-surface-container-low)]"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--accent)]" />
+              Limit: ₹{agentConfig.refundApprovalLimitInr.toLocaleString('en-IN')}
+            </Link>
+          </div>
+        }
+      />
+
+      {/* Quiet role orientation note */}
+      <div className="flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
+        <span>{roleHint}</span>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-12">
-        {/* Left: Tenant-Scoped Ticket Queue */}
-        <div className="space-y-3 xl:col-span-4">
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+      <div className="grid gap-6 xl:grid-cols-12">
+        {/* Left: Ticket Queue */}
+        <div className="xl:col-span-4">
+          <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
-              <span className="text-xs font-semibold">
-                Ticket Queue ({tickets.length})
+              <span className="text-xs font-semibold text-[var(--text-primary)]">
+                {profile.tenantName} tickets
               </span>
-              <span className="font-mono text-[10px] text-[var(--text-secondary)]">
-                {profile.tenantSlug}
+              <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+                {tickets.length}
               </span>
             </div>
 
             {loading ? (
               <div className="p-6 text-center text-xs text-[var(--text-secondary)]">
-                Loading scoped tickets…
+                Loading tickets…
               </div>
             ) : tickets.length === 0 ? (
               <div className="p-6 text-center text-xs text-[var(--text-secondary)]">
@@ -217,36 +255,35 @@ export default function OpsConsolePage() {
                       type="button"
                       data-testid={`ticket-${t.id}`}
                       onClick={() => handleSelectTicket(t.id)}
-                      className={`w-full px-4 py-3 text-left transition-colors ${
+                      className={`w-full px-4 py-3.5 text-left transition-colors ${
                         selected
-                          ? 'bg-amber-500/[0.08] border-l-2 border-l-amber-500'
-                          : 'hover:bg-[var(--bg-muted)]/60 border-l-2 border-l-transparent'
+                          ? 'bg-[var(--accent-soft)]'
+                          : 'hover:bg-[var(--bg-muted)]/60'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] text-[var(--text-secondary)]">
-                          {t.id} · {t.order_id}
+                        <span className="text-[11px] text-[var(--text-secondary)]">
+                          {t.customer_name?.replace(' (Synthetic)', '') || t.order_id}
                         </span>
                         {ticketRun ? (
                           <StatusBadge tone={runStatusTone(ticketRun.status)}>
-                            {ticketRun.status}
+                            {getRunStatusLabel(ticketRun.status)}
                           </StatusBadge>
                         ) : (
-                          <StatusBadge tone="zinc">{t.status ?? 'open'}</StatusBadge>
+                          <StatusBadge tone="zinc">Open</StatusBadge>
                         )}
                       </div>
-                      <div className="mt-1 line-clamp-2 text-xs font-semibold text-[var(--text-primary)]">
+                      <div className="mt-1 line-clamp-2 text-[13px] font-semibold text-[var(--text-primary)]">
                         {t.subject}
                       </div>
                       <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-secondary)]">
                         {typeof t.amount_inr === 'number' && (
-                          <span className="font-mono font-medium text-[var(--text-primary)]">
+                          <span className="font-medium tabular-nums text-[var(--text-primary)]">
                             ₹{t.amount_inr.toLocaleString('en-IN')}
                           </span>
                         )}
-                        <span>{t.channel}</span>
                         {t.tags?.includes('injection-test') && (
-                          <StatusBadge tone="rose">injection</StatusBadge>
+                          <StatusBadge tone="rose">Prompt trick</StatusBadge>
                         )}
                       </div>
                     </button>
@@ -257,40 +294,43 @@ export default function OpsConsolePage() {
           </div>
         </div>
 
-        {/* Right: Ticket Detail + LangGraph Trace + HITL Approval */}
-        <div className="space-y-4 xl:col-span-8">
+        {/* Right: Ticket Detail + Approval + Steps */}
+        <div className="space-y-5 xl:col-span-8">
           {!selectedTicket ? (
-            <div className="rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-secondary)]">
-              Select a ticket from the queue to inspect context and run LangGraph triage.
+            <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-10 text-center text-sm text-[var(--text-secondary)]">
+              Choose a ticket on the left to inspect its message and run the assistant.
             </div>
           ) : (
             <>
-              {/* Ticket Header Card */}
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              {/* Ticket Summary Card */}
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-1.5">
+                  <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs text-[var(--text-secondary)]">
-                        {selectedTicket.id}
-                      </span>
-                      <StatusBadge tone="zinc">{selectedTicket.order_id}</StatusBadge>
+                      {typeof selectedTicket.amount_inr === 'number' && (
+                        <StatusBadge tone="zinc">
+                          ₹{selectedTicket.amount_inr.toLocaleString('en-IN')}
+                        </StatusBadge>
+                      )}
                       {selectedTicket.kyc_status && (
                         <StatusBadge
                           tone={selectedTicket.kyc_status === 'verified' ? 'emerald' : 'amber'}
                         >
-                          KYC: {selectedTicket.kyc_status}
+                          {selectedTicket.kyc_status === 'verified'
+                            ? 'ID verified'
+                            : 'Needs ID check'}
                         </StatusBadge>
                       )}
                       {activeRun?.risk_tier && (
                         <StatusBadge tone={riskTone(activeRun.risk_tier)}>
-                          risk: {activeRun.risk_tier}
+                          {getRiskLabel(activeRun.risk_tier)}
                         </StatusBadge>
                       )}
                     </div>
-                    <h2 className="font-display text-lg font-bold tracking-tight">
+                    <h2 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
                       {selectedTicket.subject}
                     </h2>
-                    <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    <p className="max-w-[65ch] text-sm leading-relaxed text-[var(--text-secondary)]">
                       {selectedTicket.body}
                     </p>
                   </div>
@@ -300,22 +340,22 @@ export default function OpsConsolePage() {
                     data-testid="run-triage-btn"
                     onClick={handleRunTriage}
                     disabled={triaging}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-amber-400 disabled:opacity-60"
+                    className="m3-morph-btn inline-flex shrink-0 items-center gap-2 bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-on)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
                   >
                     <Play className="h-3.5 w-3.5 fill-current" />
-                    {triaging ? 'Running LangGraph…' : 'Run Triage'}
+                    {triaging ? 'Analyzing…' : 'Analyze ticket'}
                   </button>
                 </div>
 
                 {feedback && (
                   <div
                     data-testid="ops-feedback"
-                    className={`mt-4 flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs ${
+                    className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs ${
                       feedback.tone === 'emerald'
-                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
                         : feedback.tone === 'amber'
-                          ? 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300'
-                          : 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                          ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200'
+                          : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
                     }`}
                   >
                     {feedback.tone === 'emerald' ? (
@@ -328,53 +368,51 @@ export default function OpsConsolePage() {
                     <span>{feedback.text}</span>
                   </div>
                 )}
+
+                <TechnicalDetails label="Technical details (ticket and order IDs)">
+                  <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-[11px]">
+                    <span>ticket_id: {selectedTicket.id}</span>
+                    <span>order_id: {selectedTicket.order_id}</span>
+                    <span>channel: {selectedTicket.channel}</span>
+                    {activeRun && <span>run_id: {activeRun.run_id}</span>}
+                  </div>
+                </TechnicalDetails>
               </div>
 
-              {/* HITL Approval Gate Card */}
+              {/* Manager Approval Pause Card */}
               {activeRun?.status === 'interrupted' && activeRun.pending_action && (
                 <div
                   data-testid="hitl-approval-card"
-                  className="rounded-xl border border-amber-500/40 bg-amber-500/[0.06] p-5 space-y-4"
+                  className="rounded-2xl border border-amber-300 bg-amber-50/70 p-5 sm:p-6 space-y-4 dark:border-amber-500/35 dark:bg-amber-500/[0.07]"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Lock className="h-4 w-4 text-amber-500" />
-                        <span className="font-display text-sm font-bold">
-                          HITL Approval Required —{' '}
-                          <code className="font-mono text-amber-600 dark:text-amber-400">
-                            {activeRun.pending_action.tool}
-                          </code>
-                        </span>
-                        <StatusBadge tone={riskTone(activeRun.pending_action.risk_tier)}>
-                          {activeRun.pending_action.risk_tier} risk
-                        </StatusBadge>
-                      </div>
-                      <p className="text-xs text-[var(--text-secondary)]">
-                        {activeRun.pending_action.reason}
-                      </p>
-                      {activeRun.pending_action.policy_note && (
-                        <p className="font-mono text-[11px] text-amber-700 dark:text-amber-300">
-                          {activeRun.pending_action.policy_note}
-                        </p>
-                      )}
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Lock className="h-4 w-4 text-amber-700 dark:text-amber-300" />
+                      <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                        Manager approval needed: {getPendingToolLabel(activeRun.pending_action.tool)}
+                      </h3>
+                      <StatusBadge tone={riskTone(activeRun.pending_action.risk_tier)}>
+                        {getRiskLabel(activeRun.pending_action.risk_tier)}
+                      </StatusBadge>
                     </div>
+                    <p className="max-w-[65ch] text-sm text-[var(--text-secondary)]">
+                      {activeRun.pending_action.reason ||
+                        activeRun.pending_action.policy_reason ||
+                        activeRun.pending_action.rationale ||
+                        'This action needs a manager to review and approve before continuing.'}
+                    </p>
                   </div>
-
-                  <pre className="overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 font-mono text-[11px] text-[var(--text-primary)]">
-                    {JSON.stringify(activeRun.pending_action.args, null, 2)}
-                  </pre>
 
                   {profile.role === 'agent' && (
                     <div
                       data-testid="policy-lock-banner"
-                      className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300"
+                      className="flex items-start gap-2 rounded-xl border border-rose-200 bg-white/80 px-3.5 py-2.5 text-xs text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200"
                     >
-                      <ShieldAlert className="h-4 w-4 shrink-0" />
+                      <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>
-                        <strong>Policy Lock:</strong> Current role is <code>agent</code> (Read-Only).
-                        Clicking <em>Approve</em> will return HTTP 403 <code>policy_denied</code>.
-                        Switch to <strong>Acme FinOps — Approver</strong> to execute.
+                        Support agents cannot approve this action. Switch to{' '}
+                        <strong>Acme FinOps — Manager</strong> in the top bar to approve, or click
+                        Approve now to see the permission block in action.
                       </span>
                     </div>
                   )}
@@ -384,8 +422,8 @@ export default function OpsConsolePage() {
                       type="text"
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
-                      placeholder="Optional approver comment or audit note…"
-                      className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs outline-none focus:border-amber-500"
+                      placeholder="Optional note for the record…"
+                      className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none focus:border-[var(--accent)]"
                     />
                     <div className="flex items-center gap-2">
                       <button
@@ -393,7 +431,7 @@ export default function OpsConsolePage() {
                         data-testid="hitl-approve-btn"
                         disabled={deciding}
                         onClick={() => handleDecision('approve')}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-500 disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-500 disabled:opacity-60"
                       >
                         <ThumbsUp className="h-3.5 w-3.5" />
                         Approve
@@ -403,53 +441,66 @@ export default function OpsConsolePage() {
                         data-testid="hitl-reject-btn"
                         disabled={deciding}
                         onClick={() => handleDecision('reject')}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-300 transition-colors hover:bg-rose-500/20 disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 bg-[var(--bg-surface)] px-4 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-60 dark:border-rose-500/35 dark:text-rose-300 dark:hover:bg-rose-500/15"
                       >
                         <ThumbsDown className="h-3.5 w-3.5" />
                         Reject
                       </button>
                     </div>
                   </div>
+
+                  <TechnicalDetails label="Technical details (proposed action payload)">
+                    <div className="space-y-2">
+                      <div className="font-mono text-[11px]">
+                        tool: <span className="text-[var(--text-primary)]">{activeRun.pending_action.tool}</span>
+                      </div>
+                      {activeRun.pending_action.policy_note && (
+                        <div className="font-mono text-[11px]">
+                          policy_note: {activeRun.pending_action.policy_note}
+                        </div>
+                      )}
+                      <pre className="overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 font-mono text-[11px] text-[var(--text-primary)]">
+                        {JSON.stringify(activeRun.pending_action.args, null, 2)}
+                      </pre>
+                    </div>
+                  </TechnicalDetails>
                 </div>
               )}
 
-              {/* Trace Timeline */}
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-display text-sm font-bold tracking-tight">
-                    LangGraph + MCP Execution Trace
+              {/* Step-by-Step Timeline */}
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                    What happened step by step
                   </h3>
                   {activeRun && (
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] text-[var(--text-secondary)]">
-                        {activeRun.run_id}
-                      </span>
-                      <StatusBadge tone={runStatusTone(activeRun.status)}>
-                        {activeRun.status}
-                      </StatusBadge>
-                    </div>
+                    <StatusBadge tone={runStatusTone(activeRun.status)}>
+                      {getRunStatusLabel(activeRun.status)}
+                    </StatusBadge>
                   )}
                 </div>
                 <TraceTimeline trace={activeRun?.trace ?? []} />
               </div>
 
-              {/* Redacted Context & Drafted Reply */}
+              {/* Safe Context & Draft Reply */}
               {activeRun && (
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-                    <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  <div className="rounded-2xl border border-[var(--accent-border)] bg-[var(--accent-soft)]/50 p-5 space-y-2">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-ink)]">
                       <ShieldCheck className="h-4 w-4" />
-                      Redacted Context Sent to LLM
+                      <span>Safe version sent to the AI</span>
                     </div>
-                    <pre className="whitespace-pre-wrap break-words rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 font-mono text-[11px] leading-relaxed">
+                    <p className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-[var(--text-primary)]">
                       {activeRun.redacted_context || '(empty)'}
-                    </pre>
+                    </p>
                   </div>
 
-                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-                    <div className="mb-2 text-xs font-semibold">Drafted Ops Reply</div>
-                    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3.5">
-                      <MarkdownView content={activeRun.draft_reply || '_No reply drafted._'} />
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-2">
+                    <div className="text-xs font-semibold text-[var(--text-primary)]">
+                      Drafted reply for the customer
+                    </div>
+                    <div className="text-sm">
+                      <MarkdownView content={activeRun.draft_reply || '_No reply drafted yet._'} />
                     </div>
                   </div>
                 </div>

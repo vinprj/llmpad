@@ -1,12 +1,15 @@
 import { expect, test } from '@playwright/test'
 
-test.describe('LLMPad B2B AI Security & Ops Console', () => {
-  test('renders overview with service health and headline eval KPIs', async ({ page }) => {
+test.describe('SetuKavach Privacy & Support Ops Console', () => {
+  test('renders minimal overview with how it works, system status, and starting tasks', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: /Zero-leak Indian AI Gateway/i })).toBeVisible()
-    await expect(page.getByText('Service Health')).toBeVisible()
-    await expect(page.getByText('Headline Eval Gates')).toBeVisible()
-    await expect(page.getByRole('link', { name: /Open Ops Console/i })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: /Keep customer data private/i })
+    ).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'How it works' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'System status' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Where to start' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Open Support Queue/i })).toBeVisible()
   })
 
   test('switches tenants with DemoSwitcher and isolates tickets on /ops', async ({ page }) => {
@@ -14,10 +17,10 @@ test.describe('LLMPad B2B AI Security & Ops Console', () => {
     await expect(page.getByTestId('ticket-list')).toBeVisible()
     await expect(page.getByTestId('ticket-tkt_acme_101')).toBeVisible()
 
-    // Read-Only Agent role should see the policy lock banner on interrupted Acme ticket
+    // Support agent role should see the policy lock banner on paused Acme ticket
     await expect(page.getByTestId('policy-lock-banner')).toBeVisible()
 
-    // Switch to Kaveri Retail — Tenant B (Isolation Test)
+    // Switch to Kaveri Retail — Separate company (Isolation Test)
     await page.getByTestId('demo-switcher-trigger').click()
     await page.getByTestId('demo-profile-kaveri-approver').click()
 
@@ -33,7 +36,7 @@ test.describe('LLMPad B2B AI Security & Ops Console', () => {
     await expect(page.getByTestId('redacted-output')).toContainText('[PII_UPI_')
   })
 
-  test('renders all 6 eval gates on /evals', async ({ page }) => {
+  test('renders all 6 safety checks on /evals', async ({ page }) => {
     await page.goto('/evals')
     await expect(page.getByTestId('eval-gate-pii_structured_leak_rate')).toBeVisible()
     await expect(page.getByTestId('eval-gate-pii_hinglish_ocr_recall')).toBeVisible()
@@ -43,9 +46,35 @@ test.describe('LLMPad B2B AI Security & Ops Console', () => {
     await expect(page.getByTestId('eval-gate-gateway_latency_p95_ms')).toBeVisible()
   })
 
-  test('renders metadata-only audit log confirming zero raw PII on /audit', async ({ page }) => {
+  test('renders Tune Agents studio and updates live preview', async ({ page }) => {
+    await page.goto('/agents')
+    await expect(page.getByRole('heading', { name: 'Tune Agents' })).toBeVisible()
+    await expect(page.getByTestId('agent-live-preview')).toBeVisible()
+    await page.getByRole('button', { name: 'Strict compliance' }).click()
+    await expect(page.getByTestId('agent-live-preview')).toContainText('Pauses for manager')
+  })
+
+  test('renders Rules & Policies, Usage, Appearance, API & Connections, and Account & Team', async ({ page }) => {
+    await page.goto('/policies')
+    await expect(page.getByRole('heading', { name: 'Rules & Policies' })).toBeVisible()
+
+    await page.goto('/usage')
+    await expect(page.getByRole('heading', { name: 'Usage & Quotas' })).toBeVisible()
+
+    await page.goto('/appearance')
+    await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible()
+    await page.getByTestId('accent-plum').click()
+
+    await page.goto('/integrations')
+    await expect(page.getByRole('heading', { name: 'API & Connections' })).toBeVisible()
+
+    await page.goto('/account')
+    await expect(page.getByRole('heading', { name: 'Account & Team' })).toBeVisible()
+  })
+
+  test('renders privacy-safe activity log confirming zero raw PII on /audit', async ({ page }) => {
     await page.goto('/audit')
-    await expect(page.getByText(/Zero Raw PII Stored/i)).toBeVisible()
+    await expect(page.getByText(/Zero raw PII stored/i)).toBeVisible()
     await expect(page.getByRole('table')).toBeVisible()
   })
 })

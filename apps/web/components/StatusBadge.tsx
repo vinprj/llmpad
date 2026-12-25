@@ -1,53 +1,39 @@
 'use client'
 
 import React from 'react'
+import { AlertCircle, CheckCircle2, Info, ShieldAlert } from 'lucide-react'
 
-type BadgeTone = 'emerald' | 'amber' | 'rose' | 'sky' | 'indigo' | 'zinc'
+type BadgeTone = 'teal' | 'emerald' | 'amber' | 'rose' | 'sky' | 'indigo' | 'zinc'
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  emerald:
-    'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-  amber:
-    'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25',
-  rose:
-    'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25',
-  sky:
-    'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25',
-  indigo:
-    'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/25',
-  zinc:
-    'bg-zinc-500/10 text-zinc-700 dark:text-zinc-300 border-zinc-500/20',
+  teal: 'bg-[var(--accent-soft)] text-[var(--accent-ink)]',
+  emerald: 'bg-[var(--md-success-container)] text-[var(--md-on-success-container)]',
+  amber: 'bg-[var(--md-warn-container)] text-[var(--md-on-warn-container)]',
+  rose: 'bg-[var(--md-error-container)] text-[var(--md-on-error-container)]',
+  sky: 'bg-sky-100 text-sky-900 dark:bg-sky-500/20 dark:text-sky-200',
+  indigo: 'bg-[var(--md-tertiary-container)] text-[var(--md-on-tertiary-container)]',
+  zinc: 'bg-[var(--md-surface-container)] text-[var(--text-secondary)]',
 }
 
+/**
+ * Material 3 Expressive tonal label chip (no decorative status dots).
+ */
 export function StatusBadge({
   tone = 'zinc',
   children,
-  dot = false,
+  icon,
   className = '',
 }: {
   tone?: BadgeTone
   children: React.ReactNode
-  dot?: boolean
+  icon?: React.ReactNode
   className?: string
 }) {
-  const dotColor =
-    tone === 'emerald'
-      ? 'bg-emerald-500'
-      : tone === 'amber'
-        ? 'bg-amber-500'
-        : tone === 'rose'
-          ? 'bg-rose-500'
-          : tone === 'sky'
-            ? 'bg-sky-500'
-            : tone === 'indigo'
-              ? 'bg-indigo-500'
-              : 'bg-zinc-400'
-
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide whitespace-nowrap ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap ${TONE_CLASSES[tone]} ${className}`}
     >
-      {dot && <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />}
+      {icon}
       {children}
     </span>
   )
@@ -87,10 +73,10 @@ export function SourceBanner({ source }: { source?: string }) {
   if (!source || source === 'live') return null
   if (source === 'local_report') {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-sky-500/25 bg-sky-500/10 px-3 py-2 text-xs text-sky-700 dark:text-sky-300">
-        <span className="h-2 w-2 rounded-full bg-sky-500 shrink-0" />
+      <div className="flex items-center gap-2.5 rounded-2xl bg-sky-100/80 px-4 py-3 text-xs font-medium text-sky-900 dark:bg-sky-500/15 dark:text-sky-200">
+        <Info className="h-4 w-4 shrink-0" />
         <span>
-          Reading local CI artifact <code className="font-mono">evals/reports/latest.json</code> (ops-agent offline).
+          Showing saved test results from your project while the live assistant service is offline.
         </span>
       </div>
     )
@@ -98,14 +84,18 @@ export function SourceBanner({ source }: { source?: string }) {
   return (
     <div
       data-testid="demo-snapshot-banner"
-      className="flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300"
+      className="flex items-center gap-2.5 rounded-2xl bg-[var(--md-warn-container)] px-4 py-3 text-xs font-medium text-[var(--md-on-warn-container)]"
     >
-      <span className="h-2 w-2 rounded-full bg-amber-500 shrink-0" />
+      <AlertCircle className="h-4 w-4 shrink-0" />
       <span>
-        <strong>Backend offline — demo snapshot.</strong> Showing deterministic synthetic fixtures. Connect{' '}
-        <code className="font-mono">DPDP_GATEWAY_URL</code> and{' '}
-        <code className="font-mono">OPS_AGENT_URL</code> for live services.
+        Showing fictional sample data because the live backend is not reachable right now.
       </span>
     </div>
   )
+}
+
+export function HealthIcon({ ok, warning = false }: { ok: boolean; warning?: boolean }) {
+  if (!ok) return <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
+  if (warning) return <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+  return <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
 }

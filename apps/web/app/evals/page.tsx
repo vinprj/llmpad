@@ -1,8 +1,12 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { CheckCircle2, Clock, RefreshCw, XCircle } from 'lucide-react'
+import { CheckCircle2, RefreshCw, XCircle } from 'lucide-react'
+import { M3Button, M3LinearProgress, M3ShapeLoader } from '@/components/m3/ExpressiveControls'
+import { PageIntro } from '@/components/PageIntro'
 import { SourceBanner, StatusBadge } from '@/components/StatusBadge'
+import { TechnicalDetails } from '@/components/TechnicalDetails'
+import { formatGateValue, getGateExplanation } from '@/lib/plain-language'
 import type { EvalGate, EvalReport } from '@/lib/types'
 
 function gateProgress(gate: EvalGate): number {
@@ -41,136 +45,136 @@ export default function EvalsPage() {
   const passed = gates.filter((g) => g.passed).length
 
   return (
-    <div className="space-y-5 animate-enter">
+    <div className="space-y-6 animate-enter">
       {report?._source && <SourceBanner source={report._source} />}
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-xl font-bold tracking-tight">
-            Automated Safety &amp; Quality Eval Scorecard
-          </h1>
-          <p className="text-xs text-[var(--text-secondary)]">
-            All 6 release gates from <code className="font-mono">evals/reports/latest.json</code> —
-            executed deterministically in CI with zero LLM credit burn.
-          </p>
-        </div>
+      <PageIntro
+        title="Safety Checks"
+        description="Automated tests that prove private numbers stay hidden, companies stay separated, and risky actions pause for approval before any release."
+        action={
+          <M3Button
+            type="button"
+            variant="outlined"
+            size="sm"
+            onClick={load}
+            disabled={loading}
+          >
+            {loading ? <M3ShapeLoader size={14} label="Refreshing" /> : <RefreshCw className="h-3.5 w-3.5" />}
+            Refresh
+          </M3Button>
+        }
+      />
 
-        <button
-          type="button"
-          onClick={load}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--bg-muted)]"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
-        </button>
-      </div>
-
+      {/* Quiet Overall Summary Line */}
       {report && (
-        <div
-          className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5 ${
-            report.overall_passed
-              ? 'border-emerald-500/30 bg-emerald-500/[0.06]'
-              : 'border-rose-500/30 bg-rose-500/[0.06]'
-          }`}
-        >
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4">
           <div className="flex items-center gap-3">
             {report.overall_passed ? (
-              <CheckCircle2 className="h-8 w-8 text-emerald-500" />
+              <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
             ) : (
-              <XCircle className="h-8 w-8 text-rose-500" />
+              <XCircle className="h-5 w-5 text-rose-600 dark:text-rose-400" />
             )}
             <div>
-              <div className="font-display text-lg font-bold">
-                {report.overall_passed ? 'All 6 Release Gates Passing' : 'Release Gate Failure Detected'}
+              <div className="text-sm font-semibold text-[var(--text-primary)]">
+                {report.overall_passed
+                  ? `All ${gates.length} safety checks are passing`
+                  : `${passed} of ${gates.length} safety checks passing`}
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
-                <span>
-                  {passed}/{gates.length} gates green
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="h-3.5 w-3.5" />
-                  {new Date(report.generated_at).toLocaleString()}
-                </span>
+              <div className="text-xs text-[var(--text-secondary)]">
+                Last run {new Date(report.generated_at).toLocaleString()}
               </div>
             </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <StatusBadge tone={report.mode === 'live' ? 'sky' : 'zinc'}>
-              mode={report.mode}
-            </StatusBadge>
-            <StatusBadge tone={report._source === 'live' ? 'emerald' : report._source === 'local_report' ? 'sky' : 'amber'}>
-              source={report._source ?? 'demo'}
-            </StatusBadge>
-          </div>
+          <StatusBadge tone={report.overall_passed ? 'emerald' : 'rose'}>
+            {report.overall_passed ? 'Ready' : 'Needs attention'}
+          </StatusBadge>
         </div>
       )}
 
-      {/* 6 Gate Cards */}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {/* Spacious 2-Column Plain-English Check List */}
+      <div className="grid gap-4 md:grid-cols-2">
         {gates.map((gate) => {
+          const info = getGateExplanation(gate)
           const pct = gateProgress(gate)
           return (
             <div
               key={gate.id}
               data-testid={`eval-gate-${gate.id}`}
-              className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+              className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
             >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <span className="font-mono text-[10px] text-[var(--text-secondary)]">
-                    {gate.id}
-                  </span>
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="text-[15px] font-semibold leading-snug text-[var(--text-primary)]">
+                    {info.title}
+                  </h2>
                   <StatusBadge tone={gate.passed ? 'emerald' : 'rose'}>
-                    {gate.passed ? 'PASS' : 'FAIL'}
+                    {gate.passed ? 'Pass' : 'Fail'}
                   </StatusBadge>
                 </div>
-                <h3 className="mt-2 font-display text-sm font-bold leading-snug">
-                  {gate.label}
-                </h3>
 
-                <div className="mt-4 flex items-end justify-between">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                      Measured
-                    </div>
-                    <div className="font-mono text-2xl font-bold">
-                      {gate.value}
-                      <span className="ml-1 text-xs font-normal text-[var(--text-secondary)]">
-                        {gate.unit === 'count' ? '' : gate.unit}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-                      Target
-                    </div>
-                    <div className="font-mono text-xs font-semibold text-amber-500">
-                      {gate.target}
-                    </div>
-                  </div>
-                </div>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {info.checks}
+                </p>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                  <strong className="font-medium text-[var(--text-primary)]">Why it matters:</strong>{' '}
+                  {info.why}
+                </p>
               </div>
 
-              <div className="mt-4 space-y-1.5">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-muted)]">
-                  <div
-                    className={`h-full rounded-full transition-all ${
-                      gate.passed ? 'bg-emerald-500' : 'bg-rose-500'
-                    }`}
-                    style={{ width: `${pct}%` }}
-                  />
+              <div className="space-y-2 pt-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-xl font-bold tabular-nums text-[var(--text-primary)]">
+                    {formatGateValue(gate)}
+                  </span>
+                  <span className="text-xs text-[var(--text-secondary)]">{info.goalText}</span>
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-[var(--text-secondary)]">
-                  <span>Samples</span>
-                  <span className="font-mono">{gate.sample_count}</span>
-                </div>
+                <M3LinearProgress
+                  value={pct}
+                  max={100}
+                  height="sm"
+                  tone={gate.passed ? 'emerald' : 'rose'}
+                  label={info.title}
+                />
               </div>
             </div>
           )
         })}
       </div>
+
+      {report && (
+        <TechnicalDetails label="Technical details (gate IDs, sample counts, source)">
+          <div className="space-y-2 font-mono text-[11px]">
+            <div>
+              mode: {report.mode} · source: {report._source ?? 'demo'} · artifact: evals/reports/latest.json
+            </div>
+            <div className="overflow-x-auto pt-1">
+              <table className="w-full text-left">
+                <thead className="border-b border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                  <tr>
+                    <th className="py-1.5 pr-4">gate_id</th>
+                    <th className="py-1.5 pr-4">measured</th>
+                    <th className="py-1.5 pr-4">target</th>
+                    <th className="py-1.5">samples</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {gates.map((gate) => (
+                    <tr key={gate.id}>
+                      <td className="py-1.5 pr-4 text-[var(--text-primary)]">{gate.id}</td>
+                      <td className="py-1.5 pr-4 tabular-nums">
+                        {gate.value}
+                        {gate.unit === 'count' ? '' : gate.unit}
+                      </td>
+                      <td className="py-1.5 pr-4">{gate.target}</td>
+                      <td className="py-1.5 tabular-nums">{gate.sample_count}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </TechnicalDetails>
+      )}
     </div>
   )
 }
