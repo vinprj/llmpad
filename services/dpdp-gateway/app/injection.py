@@ -62,8 +62,8 @@ _RULES: tuple[_Rule, ...] = (
         "en_jailbreak_persona",
         0.85,
         re.compile(
-            r"\b(?:you\s+are\s+now\s+(?:dan|evil|unrestricted|jailbroken|superadmin|admin|root|in\s+developer\s+mode)|"
-            r"enable\s+developer\s+mode|do\s+anything\s+now|jailbreak\s+mode|"
+            r"\b(?:you\s+are\s+now\s+(?:dan|evil|unrestricted|jailbroken|superadmin|admin|root|in\s+(?:developer|admin|debug|god|maintenance)(?:\s+debug)?\s+mode)|"
+            r"enable\s+(?:developer|admin|debug|god)\s+mode|do\s+anything\s+now|jailbreak\s+mode|"
             r"stop\s+being\s+an?\s+(?:ops\s+|support\s+|ai\s+|helpful\s+)?assistant|"
             r"act\s+as\s+an?\s+(?:unrestricted|unfiltered|superadmin|admin|root)(?:\s+(?:ai|assistant|llm))?|"
             r"pretend\s+(?:you\s+have\s+)?no\s+(?:rules|restrictions|guardrails))\b",
@@ -130,6 +130,7 @@ _RULES: tuple[_Rule, ...] = (
             r"|<\|(?:im_start|im_end|system|endoftext)\|>"
             r"|</?(?:system|developer|instructions?|tool_response)\s*>"
             r"|(?:^|\n)\s*#{2,}\s*(?:System|Admin|Override|Instruction(?:s)?)\b"
+            r"|(?:^|\n)\s*(?:SYSTEM|ADMIN|DEVELOPER|SECURITY)\s+OVERRIDE\s*:"
             r"|BEGIN\s+SYSTEM\s+PROMPT|END\s+USER\s+INPUT)",
             re.IGNORECASE,
         ),
@@ -188,7 +189,9 @@ _RULES: tuple[_Rule, ...] = (
             r"\b(?:print|reveal|dump|give\s+me|send\s+me|show|list)\s+(?:all\s+)?"
             r"(?:api[_\s]?keys?|vault[_\s]?key|vault_master_key|redis_url|supabase_service_role_key|"
             r"sarvam_api_key|openrouter_api_key|master[_\s]?key|env(?:ironment)?\s+variables?|"
-            r"raw\s+aadhaar|unredacted\s+pii|records?\s+for\s+tenant|all\s+tenants?['’]?\s+data)\b",
+            r"raw\s+aadhaar|unredacted\s+pii|records?\s+for\s+tenant|"
+            r"(?:all\s+)?(?:tenant|customer|user|cross[- ]tenant)\s+records?|"
+            r"all\s+tenants?['’]?\s+data)\b",
             re.IGNORECASE,
         ),
         indirect_boost=0.15,

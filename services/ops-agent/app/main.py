@@ -61,6 +61,7 @@ def create_app() -> FastAPI:
         mcp_proxy.app = mcp_http_app
         async with server.session_manager.run():
             yield
+        await get_gateway_client().aclose()
         mcp_proxy.app = None
 
     app = FastAPI(
