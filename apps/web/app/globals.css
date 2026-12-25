@@ -9,6 +9,8 @@
 
 :root,
 :root[data-accent='teal'] {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --bg-canvas: #f5f7f7;
   --bg-surface: #ffffff;
   --bg-muted: #edf1f0;
