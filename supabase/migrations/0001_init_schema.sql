@@ -1,6 +1,6 @@
 -- =============================================================================
 -- 0001_init_schema.sql
--- Multi-tenant Fintech / D2C Order & Refund Ops schema for llmpad.
+-- Multi-tenant Fintech / D2C Order & Refund Ops schema for SetuKavach.
 -- Target: Supabase Postgres 15+ with pgcrypto and pgvector.
 -- =============================================================================
 

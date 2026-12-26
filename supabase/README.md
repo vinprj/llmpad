@@ -1,4 +1,4 @@
-# Supabase Schema, RLS & Seed (`llmpad`)
+# Supabase Schema, RLS & Seed (`setukavach`)
 
 Multi-tenant Postgres + `pgvector` + Row-Level Security (RLS) layer for the Fintech / D2C Order & Refund Ops Agent.
 

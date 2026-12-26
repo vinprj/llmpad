@@ -1,0 +1,25 @@
+# VPS-safe override for running SetuKavach alongside existing host services.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d --build
+#
+# - Keeps Redis strictly internal to the Compose network (avoids colliding with 127.0.0.1:6379).
+# - Exposes dpdp-gateway on 127.0.0.1:8001 and ops-agent on 127.0.0.1:8002.
+# - Does not bind host ports 80/443 (existing reverse proxy owns 443).
+# - Uses isolated container names prefixed with setukavach-.
+
+services:
+  redis:
+    container_name: setukavach-redis
+    ports: !reset []
+
+  dpdp-gateway:
+    container_name: setukavach-dpdp-gateway
+    ports:
+      - "127.0.0.1:8001:8001"
+
+  ops-agent:
+    container_name: setukavach-ops-agent
+    ports:
+      - "127.0.0.1:8002:8002"
+
+  caddy:
+    profiles: ["with-caddy"]

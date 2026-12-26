@@ -18,7 +18,7 @@ export interface AgentConfig {
   pauseFraudFlags: boolean
 }
 
-export const AGENT_CONFIG_STORAGE_KEY = 'llmpad_agent_config_v1'
+export const AGENT_CONFIG_STORAGE_KEY = 'setukavach_agent_config_v1'
 
 export const DEFAULT_AGENT_CONFIG: AgentConfig = {
   provider: 'mock',

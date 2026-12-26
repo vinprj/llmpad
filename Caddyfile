@@ -1,4 +1,4 @@
-# Reverse proxy for llmpad DPDP Gateway + Ops Agent (OCI VPS / local dev).
+# Reverse proxy for SetuKavach DPDP Gateway + Ops Agent (OCI VPS / local dev).
 #
 # - Local dev: OPS_API_DOMAIN=localhost (default) serves plain HTTP on :80
 #   (via CADDY_SITE=http://localhost in docker-compose.yml).
@@ -24,7 +24,7 @@
 	}
 
 	handle {
-		respond "llmpad API gateway — routes: /gw/*, /ops/*, /mcp" 404
+		respond "SetuKavach API gateway — routes: /gw/*, /ops/*, /mcp" 404
 	}
 
 	header {

@@ -3,9 +3,9 @@ import type { DemoProfile } from './types'
 export const ACME_TENANT_ID = '11111111-1111-1111-1111-111111111111'
 export const KAVERI_TENANT_ID = '22222222-2222-2222-2222-222222222222'
 
-export const DEMO_PROFILE_COOKIE = 'llmpad_demo_profile'
-export const DEMO_PROFILE_STORAGE_KEY = 'llmpad_demo_profile'
-export const THEME_STORAGE_KEY = 'llmpad_theme'
+export const DEMO_PROFILE_COOKIE = 'setukavach_demo_profile'
+export const DEMO_PROFILE_STORAGE_KEY = 'setukavach_demo_profile'
+export const THEME_STORAGE_KEY = 'setukavach_theme'
 
 export const DEMO_PROFILES: DemoProfile[] = [
   {

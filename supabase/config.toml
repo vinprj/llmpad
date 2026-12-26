@@ -1,7 +1,7 @@
-# Minimal local Supabase configuration for llmpad (DPDP Gateway + Ops Agent).
+# Minimal local Supabase configuration for SetuKavach (DPDP Gateway + Ops Agent).
 # Used by `supabase start`, `supabase db reset`, and `supabase db push`.
 
-project_id = "llmpad"
+project_id = "setukavach"
 
 [api]
 enabled = true

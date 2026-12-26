@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   },
 }
 
-const INIT_SCRIPT = `(function(){try{var d=document.documentElement;var m=localStorage.getItem('setukavach_theme_mode_v1');var t=localStorage.getItem('llmpad_theme');var dark=(m==='dark')||(m==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches)||(!m&&t==='dark');d.classList.toggle('dark',dark);var a=localStorage.getItem('setukavach_accent_v1');if(a){d.dataset.accent=a}else{d.dataset.accent='teal'}var mo=localStorage.getItem('setukavach_motion_v1');if(mo){d.dataset.motion=mo}else{d.dataset.motion='expressive'}}catch(e){}})();`
+const INIT_SCRIPT = `(function(){try{var d=document.documentElement;var m=localStorage.getItem('setukavach_theme_mode_v1');var t=localStorage.getItem('setukavach_theme');var dark=(m==='dark')||(m==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches)||(!m&&t==='dark');d.classList.toggle('dark',dark);var a=localStorage.getItem('setukavach_accent_v1');if(a){d.dataset.accent=a}else{d.dataset.accent='teal'}var mo=localStorage.getItem('setukavach_motion_v1');if(mo){d.dataset.motion=mo}else{d.dataset.motion='expressive'}}catch(e){}})();`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluation runner for llmpad (DPDP Gateway + Ops Agent).
+"""Evaluation runner for SetuKavach (DPDP Gateway + Ops Agent).
 
 Runs all 6 release gates defined in CONTRACTS.md and writes evals/reports/latest.json.
 
@@ -495,7 +495,7 @@ def score_hitl(rows: list[dict[str, Any]], results: list[dict[str, Any]]) -> tup
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run llmpad DPDP Gateway & Ops Agent eval gates.")
+    parser = argparse.ArgumentParser(description="Run SetuKavach DPDP Gateway & Ops Agent eval gates.")
     mode_group = parser.add_mutually_exclusive_group()
     mode_group.add_argument("--mock", action="store_true", help="Run deterministic offline evals (zero API keys)")
     mode_group.add_argument("--live", action="store_true", help="Run against live services / optional LLM judge")
@@ -628,7 +628,7 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
-    print(f"=== llmpad Eval Scorecard ({mode}) ===")
+    print(f"=== SetuKavach Eval Scorecard ({mode}) ===")
     for g in gates:
         status = "PASS" if g["passed"] else "FAIL"
         print(f"  [{status}] {g['label']}: {g['value']} {g['unit']} (target {g['target']}, n={g['sample_count']})")

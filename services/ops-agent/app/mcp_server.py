@@ -11,7 +11,7 @@ from app.tools import write as write_tools
 def create_mcp_server() -> MCPServer:
     """Create the Ops Agent MCP server exposing all 5 read tools and 3 policy-gated write tools."""
     mcp = MCPServer(
-        name="llmpad-ops-agent",
+        name="setukavach-ops-agent",
         instructions=(
             "Multi-tenant B2B Fintech / D2C Order & Refund Ops Agent tools. "
             "All read tool outputs are scanned via dpdp-gateway. "

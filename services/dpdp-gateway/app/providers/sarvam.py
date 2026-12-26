@@ -41,7 +41,7 @@ class SarvamLLMProvider(LLMProvider):
         api_key: str,
         *,
         base_url: str = "https://api.sarvam.ai/v1",
-        default_model: str = "sarvam-m",
+        default_model: str = "sarvam-105b",
         client: httpx.AsyncClient | None = None,
     ) -> None:
         self.api_key = api_key

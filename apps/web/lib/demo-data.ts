@@ -494,15 +494,15 @@ export function mockOcrLocal(fileName: string): OcrResponse {
 
 // Server-side in-memory demo runs store so /ops feels alive even without backends running
 const globalForDemo = globalThis as unknown as {
-  __llmpadDemoRuns?: Map<string, AgentRun>
+  __setukavachDemoRuns?: Map<string, AgentRun>
 }
 
 function getDemoRunMap(): Map<string, AgentRun> {
-  if (!globalForDemo.__llmpadDemoRuns) {
-    globalForDemo.__llmpadDemoRuns = new Map<string, AgentRun>()
-    seedInitialDemoRuns(globalForDemo.__llmpadDemoRuns)
+  if (!globalForDemo.__setukavachDemoRuns) {
+    globalForDemo.__setukavachDemoRuns = new Map<string, AgentRun>()
+    seedInitialDemoRuns(globalForDemo.__setukavachDemoRuns)
   }
-  return globalForDemo.__llmpadDemoRuns
+  return globalForDemo.__setukavachDemoRuns
 }
 
 function buildRunForTicket(ticket: Ticket, userMessage?: string): AgentRun {

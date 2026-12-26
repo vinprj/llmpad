@@ -1,9 +1,9 @@
-# Monorepo Interface Contracts (`llmpad` — DPDP Gateway + Ops Agent)
+# Monorepo Interface Contracts (`setukavach` — DPDP Gateway + Ops Agent)
 
 Single source of truth for all swarm workers. Do not deviate without posting to `@all`.
 
 ## Repo & Branch
-- Repo: `/home/ubuntu/projects/llmpad`
+- Repo: `/home/ubuntu/projects/setukavach`
 - Branch: `feat/dpdp-ops-monorepo` (never push to `main` or remote without explicit coordinator approval)
 - Python tooling: `uv` workspace (`pyproject.toml` at root), `ruff`, `pytest` (Python 3.12)
 - Node tooling: `apps/web` (Next.js 15 App Router, React 19, TypeScript)

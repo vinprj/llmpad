@@ -1,5 +1,5 @@
 <!-- markdownlint-disable MD041 -->
-# LLMPad — DPDP Privacy Gateway & Multi-Tenant Ops Agent
+# SetuKavach — DPDP Privacy Gateway & Multi-Tenant Ops Agent
 
 A production-minded monorepo pairing two complementary systems for Indian fintech and D2C operations:
 
@@ -49,7 +49,7 @@ Live results are written to `evals/reports/latest.json` and rendered on the `/ev
 ## Monorepo Layout
 
 ```text
-llmpad/
+setukavach/
 ├── apps/web/                 # Next.js 15 console (Overview, /ops, /sandbox, /evals, /audit)
 ├── services/dpdp-gateway/    # OpenAI-compatible DPDP proxy, scrubbers, AES-GCM vault, SSE buffer
 ├── services/ops-agent/       # LangGraph HITL agent, RBAC policy engine, MCP server (/mcp)

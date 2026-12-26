@@ -65,7 +65,7 @@ def create_app() -> FastAPI:
         mcp_proxy.app = None
 
     app = FastAPI(
-        title="llmpad Ops Agent",
+        title="SetuKavach Ops Agent",
         version="0.1.0",
         description=(
             "Multi-tenant B2B Fintech & D2C Order/Refund Ops Agent powered by LangGraph HITL, "

@@ -46,7 +46,7 @@ def resolve_vault_key(raw_key: str | None, dpdp_env: str) -> bytes:
 
     if env_norm in {"dev", "test"}:
         # Deterministic key for local dev / automated tests only.
-        return hashlib.sha256(b"llmpad-dpdp-dev-vault-key-do-not-use-in-prod").digest()
+        return hashlib.sha256(b"setukavach-dpdp-dev-vault-key-do-not-use-in-prod").digest()
 
     raise ValueError("VAULT_MASTER_KEY is required when DPDP_ENV is not 'dev' or 'test'")
 
@@ -70,7 +70,7 @@ class Settings:
     llm_provider: ProviderName = "mock"
     sarvam_api_key: str | None = None
     sarvam_base_url: str = "https://api.sarvam.ai/v1"
-    sarvam_default_model: str = "sarvam-m"
+    sarvam_default_model: str = "sarvam-105b"
     openrouter_api_key: str | None = None
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     openrouter_default_model: str = "openai/gpt-4o-mini"
@@ -100,7 +100,7 @@ class Settings:
             llm_provider=llm_provider,
             sarvam_api_key=sarvam_key,
             sarvam_base_url=os.getenv("SARVAM_BASE_URL", "https://api.sarvam.ai/v1").rstrip("/"),
-            sarvam_default_model=os.getenv("SARVAM_DEFAULT_MODEL", "sarvam-m"),
+            sarvam_default_model=os.getenv("SARVAM_DEFAULT_MODEL", "sarvam-105b"),
             openrouter_api_key=openrouter_key,
             openrouter_base_url=os.getenv(
                 "OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1"
