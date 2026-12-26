@@ -24,7 +24,9 @@ services:
       DPDP_ENV: ${DPDP_ENV:-dev}
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
       SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_DEFAULT_MODEL: ${SARVAM_DEFAULT_MODEL:-sarvam-105b}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_DEFAULT_MODEL: ${OPENROUTER_DEFAULT_MODEL:-google/gemma-4-26b-a4b-it:free}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:-}
       VAULT_TTL_SECONDS: ${VAULT_TTL_SECONDS:-300}
@@ -49,6 +51,7 @@ services:
       - "127.0.0.1:8002:8002"
     environment:
       DPDP_GATEWAY_URL: http://dpdp-gateway:8001
+      OPS_AGENT_MODEL: ${OPS_AGENT_MODEL:-}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       SUPABASE_URL: ${SUPABASE_URL:-}
       SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}

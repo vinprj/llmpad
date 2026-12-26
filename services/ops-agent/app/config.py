@@ -43,7 +43,7 @@ class Settings:
     agent_inline_mock: bool = field(
         default_factory=lambda: _parse_bool(os.getenv("AGENT_INLINE_MOCK"), default=False)
     )
-    llm_model: str = field(default_factory=lambda: os.getenv("OPS_AGENT_MODEL", "sarvam-m"))
+    llm_model: str | None = field(default_factory=lambda: os.getenv("OPS_AGENT_MODEL") or None)
     supabase_db_url: str | None = field(
         default_factory=lambda: os.getenv("SUPABASE_DB_URL") or None
     )

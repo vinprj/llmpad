@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
             'X-Rehydrate': rehydrate ? 'true' : 'false',
           }),
           body: JSON.stringify({
-            model: 'sarvam-m',
+            ...(typeof body.model === 'string' && body.model.trim() ? { model: body.model.trim() } : {}),
             stream: false,
             temperature: 0.2,
             messages: [

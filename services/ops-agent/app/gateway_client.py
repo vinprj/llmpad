@@ -441,13 +441,15 @@ class GatewayClient:
         req_id = request_id or f"req_{uuid.uuid4().hex[:12]}"
         headers = self._headers(tenant_id, req_id)
         headers["X-Rehydrate"] = "true" if rehydrate else "false"
-        payload = {
-            "model": model or get_settings().llm_model,
+        chosen_model = model or get_settings().llm_model
+        payload: dict[str, Any] = {
             "messages": messages,
             "temperature": temperature,
             "stream": False,
             "metadata": {"source": "ops-agent", "tenant_id": tenant_id},
         }
+        if chosen_model:
+            payload["model"] = chosen_model
         try:
             resp = await self._get_client().post(
                 f"{self.base_url}/v1/chat/completions",

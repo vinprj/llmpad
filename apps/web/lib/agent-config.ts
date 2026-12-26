@@ -22,7 +22,7 @@ export const AGENT_CONFIG_STORAGE_KEY = 'setukavach_agent_config_v1'
 
 export const DEFAULT_AGENT_CONFIG: AgentConfig = {
   provider: 'mock',
-  model: 'sarvam-m',
+  model: '',
   temperature: 0.2,
   replyTone: 'concise',
   customInstructions:
@@ -106,12 +106,12 @@ export const PROVIDER_MODELS: Record<ProviderChoice, { label: string; model: str
   },
   sarvam: {
     label: 'Sarvam AI',
-    model: 'sarvam-m',
+    model: 'sarvam-105b',
     note: 'Tuned for Indian languages and Hinglish support.',
   },
   openrouter: {
     label: 'OpenRouter',
-    model: 'openai/gpt-4o-mini',
+    model: 'google/gemma-4-26b-a4b-it:free',
     note: 'Optional cloud fallback model.',
   },
 }
