@@ -328,6 +328,18 @@ class GatewayClient:
         settings = get_settings()
         self.base_url = (base_url or settings.dpdp_gateway_url).rstrip("/")
         self.timeout = timeout if timeout is not None else settings.gateway_timeout_seconds
+        self._client: httpx.AsyncClient | None = None
+
+    def _get_client(self) -> httpx.AsyncClient:
+        if self._client is None or self._client.is_closed:
+            limits = httpx.Limits(max_connections=100, max_keepalive_connections=40)
+            self._client = httpx.AsyncClient(timeout=self.timeout, limits=limits)
+        return self._client
+
+    async def aclose(self) -> None:
+        if self._client is not None and not self._client.is_closed:
+            await self._client.aclose()
+            self._client = None
 
     @property
     def inline_mock(self) -> bool:
@@ -343,10 +355,10 @@ class GatewayClient:
     async def healthz(self) -> dict[str, Any]:
         if self.inline_mock:
             return {"status": "ok", "redis": "memory", "provider": "mock"}
-        async with httpx.AsyncClient(timeout=min(self.timeout, 5.0)) as client:
-            resp = await client.get(f"{self.base_url}/healthz")
-            resp.raise_for_status()
-            return resp.json()
+        client = self._get_client()
+        resp = await client.get(f"{self.base_url}/healthz", timeout=min(self.timeout, 5.0))
+        resp.raise_for_status()
+        return resp.json()
 
     async def scan_tool_output(
         self,
@@ -362,12 +374,11 @@ class GatewayClient:
 
         payload = {"text": text, "source": source, "tenant_id": tenant_id}
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
-                resp = await client.post(
-                    f"{self.base_url}/v1/scan",
-                    json=payload,
-                    headers=self._headers(tenant_id, request_id),
-                )
+            resp = await self._get_client().post(
+                f"{self.base_url}/v1/scan",
+                json=payload,
+                headers=self._headers(tenant_id, request_id),
+            )
         except httpx.HTTPError as exc:
             raise GatewayError(f"dpdp-gateway /v1/scan unreachable: {exc}") from exc
 
@@ -398,12 +409,11 @@ class GatewayClient:
             "store_vault": store_vault,
         }
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
-                resp = await client.post(
-                    f"{self.base_url}/v1/redact",
-                    json=payload,
-                    headers=self._headers(tenant_id, req_id),
-                )
+            resp = await self._get_client().post(
+                f"{self.base_url}/v1/redact",
+                json=payload,
+                headers=self._headers(tenant_id, req_id),
+            )
         except httpx.HTTPError as exc:
             raise GatewayError(f"dpdp-gateway /v1/redact unreachable: {exc}") from exc
 
@@ -439,12 +449,11 @@ class GatewayClient:
             "metadata": {"source": "ops-agent", "tenant_id": tenant_id},
         }
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
-                resp = await client.post(
-                    f"{self.base_url}/v1/chat/completions",
-                    json=payload,
-                    headers=headers,
-                )
+            resp = await self._get_client().post(
+                f"{self.base_url}/v1/chat/completions",
+                json=payload,
+                headers=headers,
+            )
         except httpx.HTTPError as exc:
             raise GatewayError(f"dpdp-gateway /v1/chat/completions unreachable: {exc}") from exc
 
