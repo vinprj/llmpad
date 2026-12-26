@@ -3,7 +3,7 @@
 #
 # - Keeps Redis strictly internal to the Compose network (avoids colliding with 127.0.0.1:6379).
 # - Exposes dpdp-gateway on 127.0.0.1:8001 and ops-agent on 127.0.0.1:8002.
-# - Does not bind host ports 80/443 (existing reverse proxy owns 443).
+# - Runs Caddy internally on 127.0.0.1:18080 (no host ports 80/443) for Cloudflare Tunnel.
 # - Uses isolated container names prefixed with setukavach-.
 
 services:
@@ -22,4 +22,9 @@ services:
       - "127.0.0.1:8002:8002"
 
   caddy:
-    profiles: ["with-caddy"]
+    container_name: setukavach-caddy
+    ports: !override
+      - "127.0.0.1:18080:8080"
+    environment:
+      CADDY_SITE: ":8080"
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
